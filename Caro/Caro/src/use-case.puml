@@ -1,0 +1,47 @@
+@startuml
+'https://plantuml.com/use-case-diagram
+
+' Đặt tiêu đề sơ đồ Use Case
+title Use Case Diagram - Game Caro
+
+' Định nghĩa tác nhân
+actor "Người chơi" as Player
+actor "AI" as AI
+actor "Quản trị viên" as Admin
+
+' Định nghĩa các use case
+(Chơi PvP) as PvP
+(Chơi với AI) as PvE
+(Chọn nhân vật) as SelectCharacter
+(Chọn AI và độ khó) as SelectAI
+(Xem trạng thái trò chơi) as ViewStatus
+(Thắng / Thua / Hòa) as EndGame
+(Quản lý điểm số) as ScoreManagement
+(Bắt đầu trò chơi) as StartGame
+
+' Quan hệ của Player
+Player --> SelectCharacter
+Player --> PvP
+Player --> PvE
+Player --> ViewStatus
+Player --> EndGame
+Player --> StartGame
+Player --> SelectAI
+
+' Quan hệ của AI
+AI --> PvE
+AI --> SelectAI
+
+' Quan hệ của Admin
+Admin --> ScoreManagement
+Admin --> ViewStatus
+
+' Quan hệ include / extend
+PvE .> SelectAI : <<include>>
+PvP .> SelectCharacter : <<include>>
+PvE .> ViewStatus : <<extend>>
+PvP .> ViewStatus : <<extend>>
+
+
+
+@enduml

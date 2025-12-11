@@ -1,0 +1,82 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+title Sequence Diagram - Game Caro
+
+actor Player
+participant "StartPanel" as SP
+participant "CharacterSelectionPanel" as CSP
+participant "AICharacterSelectionPanel" as AICSP
+participant "GameController" as GC
+participant "GameBoardPanel" as GBP
+participant "StatusPanel" as STP
+participant "Cell" as Cell
+
+Player -> SP: Khởi động game
+activate SP
+
+SP -> CSP: Hiển thị màn hình chọn nhân vật
+activate CSP
+Player -> CSP: Chọn nhân vật
+CSP --> SP: Trả về nhân vật đã chọn
+deactivate CSP
+
+SP -> AICSP: Hiển thị màn hình chọn AI
+activate AICSP
+Player -> AICSP: Chọn AI và độ khó
+AICSP --> SP: Trả về AI đã chọn
+deactivate AICSP
+
+SP -> GC: Khởi tạo game
+activate GC
+
+GC -> GBP: Tạo bàn cờ
+activate GBP
+GBP -> Cell: Tạo các ô cờ
+deactivate Cell
+deactivate GBP
+
+GC -> STP: Khởi tạo trạng thái game
+activate STP
+deactivate STP
+
+loop Mỗi lượt chơi
+    Player -> GBP: Click vào ô cờ
+    activate GBP
+    GBP -> GC: Gửi vị trí đánh
+    deactivate GBP
+    
+    GC -> Cell: Kiểm tra ô trống
+    activate Cell
+    Cell --> GC: Trả về trạng thái ô
+    deactivate Cell
+    
+    alt Ô trống
+        GC -> Cell: Đặt quân cờ
+        activate Cell
+        Cell --> GC: Cập nhật trạng thái
+        deactivate Cell
+        
+        GC -> STP: Cập nhật trạng thái game
+        activate STP
+        deactivate STP
+        
+        GC -> GC: Kiểm tra thắng/thua
+        
+        alt Có người thắng
+            GC -> STP: Hiển thị người thắng
+            activate STP
+            deactivate STP
+        else Hòa
+            GC -> STP: Hiển thị hòa
+            activate STP
+            deactivate STP
+        end
+    else Ô đã có quân
+        GC -> GBP: Thông báo ô đã có quân
+        activate GBP
+        deactivate GBP
+    end
+end
+
+@enduml
