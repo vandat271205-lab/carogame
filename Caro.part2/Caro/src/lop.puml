@@ -1,0 +1,120 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor White
+    ArrowColor Black
+    BorderColor Black
+}
+
+class Main {
+    -gameController: GameController
+    -startPanel: StartPanel
+    +main(args: String[])
+    +initializeGame()
+}
+
+class GameController {
+    -gameBoard: GameBoardPanel
+    -statusPanel: StatusPanel
+    -currentPlayer: Player
+    -gameStatus: GameStatus
+    +startGame()
+    +makeMove(row: int, col: int)
+    +checkWin(row: int, col: int): boolean
+    +switchPlayer()
+    +getCurrentPlayer(): Player
+}
+
+class GameBoardPanel {
+    -cells: Cell[][]
+    -cellSize: int
+    -gameController: GameController
+    +drawBoard()
+    +updateCell(row: int, col: int, mark: char)
+    +handleCellClick(row: int, col: int)
+}
+
+class Cell {
+    -row: int
+    -col: int
+    -value: char
+    -BOARD_COLOR: Color
+    -LINE_COLOR: Color
+    -X_COLOR: Color
+    -O_COLOR: Color
+    -HOVER_COLOR: Color
+    +getRow(): int
+    +getCol(): int
+    +getValue(): char
+    +setValue(value: char)
+    +reset()
+    +isEmpty(): boolean
+    +paintComponent(g: Graphics)
+}
+
+class Player {
+    -symbol: char
+    -score: int
+    +getSymbol(): char
+    +getScore(): int
+    +addScore()
+    +resetScore()
+}
+
+class StartPanel {
+    -characterSelectionPanel: CharacterSelectionPanel
+    -aiCharacterSelectionPanel: AICharacterSelectionPanel
+    +initializeUI()
+    +startGame()
+}
+
+class CharacterSelectionPanel {
+    -players: Player[]
+    +selectCharacter()
+    +getSelectedPlayer(): Player
+}
+
+class AICharacterSelectionPanel {
+    -aiPlayer: Player
+    -difficulty: Difficulty
+    +selectAICharacter()
+    +getSelectedAI(): Player
+}
+
+class StatusPanel {
+    -currentPlayer: Player
+    -gameStatus: GameStatus
+    +updateStatus()
+    +showGameStatus()
+}
+
+enum GameStatus {
+    PLAYING
+    X_WON
+    O_WON
+    DRAW
+}
+
+enum Difficulty {
+    EASY
+    MEDIUM
+    HARD
+}
+
+Main "1" *-- "1" GameController
+Main "1" *-- "1" StartPanel
+GameController "1" *-- "1" GameBoardPanel
+GameController "1" *-- "1" StatusPanel
+GameController "1" *-- "2" Player
+GameBoardPanel "1" *-- "*" Cell
+StartPanel "1" *-- "1" CharacterSelectionPanel
+StartPanel "1" *-- "1" AICharacterSelectionPanel
+CharacterSelectionPanel "1" *-- "2" Player
+AICharacterSelectionPanel "1" *-- "1" Player
+
+AICharacterSelectionPanel ..> Difficulty
+GameController ..> GameStatus
+
+@enduml

@@ -67,7 +67,7 @@ public class CharacterSelectionPanel extends JPanel {
 
         JPanel p1TitlePanel = new JPanel();
         p1TitlePanel.setBackground(new Color(35, 39, 46));
-        JLabel p1Title = new JLabel("🔴 NGƯỜI CHƠI 1");
+        JLabel p1Title = new JLabel("NGƯỜI CHƠI 1");
         p1Title.setFont(new Font("Segoe UI", Font.BOLD, 18));
         p1Title.setForeground(new Color(220, 53, 69));
         p1TitlePanel.add(p1Title);
@@ -80,7 +80,7 @@ public class CharacterSelectionPanel extends JPanel {
 
         gbc.gridy = 2;
         gbc.insets = new Insets(5, 30, 20, 30);
-        player1Label = new JLabel("⏳ Chưa chọn nhân vật", JLabel.CENTER);
+        player1Label = new JLabel("Chưa chọn nhân vật", JLabel.CENTER);
         player1Label.setFont(new Font("Segoe UI", Font.BOLD, 14));
         player1Label.setForeground(new Color(255, 193, 7));
         mainPanel.add(player1Label, gbc);
@@ -92,7 +92,7 @@ public class CharacterSelectionPanel extends JPanel {
 
         JPanel p2TitlePanel = new JPanel();
         p2TitlePanel.setBackground(new Color(35, 39, 46));
-        JLabel p2Title = new JLabel("🔵 NGƯỜI CHƠI 2");
+        JLabel p2Title = new JLabel("NGƯỜI CHƠI 2");
         p2Title.setFont(new Font("Segoe UI", Font.BOLD, 18));
         p2Title.setForeground(new Color(52, 152, 219));
         p2TitlePanel.add(p2Title);
@@ -105,7 +105,7 @@ public class CharacterSelectionPanel extends JPanel {
 
         gbc.gridy = 2;
         gbc.insets = new Insets(5, 30, 20, 30);
-        player2Label = new JLabel("⏳ Chưa chọn nhân vật", JLabel.CENTER);
+        player2Label = new JLabel("Chưa chọn nhân vật", JLabel.CENTER);
         player2Label.setFont(new Font("Segoe UI", Font.BOLD, 14));
         player2Label.setForeground(new Color(255, 193, 7));
         mainPanel.add(player2Label, gbc);
@@ -120,8 +120,8 @@ public class CharacterSelectionPanel extends JPanel {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 20));
         buttonPanel.setBackground(new Color(35, 39, 46));
 
-        backButton = createStyledButton("🔙 QUAY LẠI", new Color(108, 117, 125), new Color(73, 80, 87), new Color(52, 58, 64));
-        startGameButton = createStyledButton("🎮 BẮT ĐẦU GAME", new Color(108, 117, 125), new Color(73, 80, 87), new Color(52, 58, 64));
+        backButton = createStyledButton("QUAY LẠI", new Color(108, 117, 125), new Color(73, 80, 87), new Color(52, 58, 64));
+        startGameButton = createStyledButton("BẮT ĐẦU GAME", new Color(108, 117, 125), new Color(73, 80, 87), new Color(52, 58, 64));
         startGameButton.setEnabled(false);
 
         backButton.addActionListener(e -> goBack());
@@ -259,30 +259,55 @@ public class CharacterSelectionPanel extends JPanel {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g;
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-                // Draw background
-                if (getModel().isPressed()) {
-                    g2.setColor(pressedColor);
-                } else if (getModel().isRollover()) {
-                    g2.setColor(hoverColor);
-                } else {
-                    g2.setColor(baseColor);
-                }
+                // Draw gradient background
+                GradientPaint gp = new GradientPaint(
+                    0, 0, getBackground(),
+                    0, getHeight(), getBackground().darker()
+                );
+                g2.setPaint(gp);
                 g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 20, 20));
 
+                // Draw glossy effect
+                GradientPaint glossy = new GradientPaint(
+                    0, 0, new Color(255, 255, 255, 30),
+                    0, getHeight() / 2, new Color(255, 255, 255, 0)
+                );
+                g2.setPaint(glossy);
+                g2.fill(new RoundRectangle2D.Float(2, 2, getWidth() - 4, getHeight() / 2, 18, 18));
+
                 // Draw border
-                g2.setColor(new Color(255, 255, 255, 50));
+                g2.setColor(new Color(255, 255, 255, 80));
                 g2.setStroke(new BasicStroke(2));
                 g2.draw(new RoundRectangle2D.Float(1, 1, getWidth() - 2, getHeight() - 2, 20, 20));
+
+                // Draw icon
+                int iconSize = 24;
+                int iconX = 25;
+                int iconY = (getHeight() - iconSize) / 2;
+                
+                if (getText().contains("QUAY LẠI")) {
+                    IconDrawer.drawBackIcon(g2, iconX, iconY, iconSize);
+                } else if (getText().contains("BẮT ĐẦU")) {
+                    IconDrawer.drawPlayIcon(g2, iconX, iconY, iconSize);
+                }
 
                 // Draw text
                 g2.setColor(Color.WHITE);
                 g2.setFont(BUTTON_FONT);
                 FontMetrics fm = g2.getFontMetrics();
                 Rectangle2D r = fm.getStringBounds(getText(), g2);
-                int x = (getWidth() - (int) r.getWidth()) / 2;
-                int y = (getHeight() - (int) r.getHeight()) / 2 + fm.getAscent();
-                g2.drawString(getText(), x, y);
+                int textX = (getWidth() + 30 - (int) r.getWidth()) / 2;
+                int textY = (getHeight() - (int) r.getHeight()) / 2 + fm.getAscent();
+                
+                // Text shadow
+                g2.setColor(new Color(0, 0, 0, 100));
+                g2.drawString(getText(), textX + 1, textY + 1);
+                
+                // Main text
+                g2.setColor(Color.WHITE);
+                g2.drawString(getText(), textX, textY);
             }
         };
 
@@ -292,7 +317,7 @@ public class CharacterSelectionPanel extends JPanel {
         button.setBorderPainted(false);
         button.setContentAreaFilled(false);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        button.setPreferredSize(new Dimension(200, 50));
+        button.setPreferredSize(new Dimension(280, 50));
         button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
         return button;
@@ -326,7 +351,7 @@ public class CharacterSelectionPanel extends JPanel {
         } else {
             selectedButton2 = newlySelectedButton;
             selectedCharacter2 = characterNames[index];
-            label.setText("✅ Đã chọn: " + characterNames[index]);
+            label.setText("Đã chọn: " + characterNames[index]);
         }
         label.setForeground(new Color(46, 204, 113));
 
@@ -338,11 +363,11 @@ public class CharacterSelectionPanel extends JPanel {
         if (!selectedCharacter1.isEmpty() && !selectedCharacter2.isEmpty()) {
             startGameButton.setEnabled(true);
             startGameButton.setBackground(new Color(46, 204, 113));
-            startGameButton.setText("🎮 BẮT ĐẦU GAME - " + boardSize + "x" + boardSize);
+            startGameButton.setText("BẮT ĐẦU GAME - " + boardSize + "x" + boardSize);
         } else {
             startGameButton.setEnabled(false);
             startGameButton.setBackground(new Color(108, 117, 125));
-            startGameButton.setText("🎮 BẮT ĐẦU GAME");
+            startGameButton.setText("BẮT ĐẦU GAME");
         }
     }
 

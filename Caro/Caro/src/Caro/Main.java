@@ -52,11 +52,26 @@ public class Main extends JFrame {
     private int pveDraws = 0;  // Số lần hòa trong chế độ chơi với máy
 
     public Main() {
-        setTitle("Game Caro");
+        setTitle("🎮 Game Caro");
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setUndecorated(true);
+        // Bỏ undecorated để hiển thị thanh tiêu đề và icon
+        // setUndecorated(true);
+
+        // Đặt icon cho game
+        try {
+            java.util.List<Image> icons = new java.util.ArrayList<>();
+            icons.add(GameIcon.createSmallIcon());      // 16x16
+            icons.add(GameIcon.createMediumIcon());     // 32x32
+            icons.add(GameIcon.createLargeIcon());      // 64x64
+            icons.add(GameIcon.createExtraLargeIcon()); // 128x128
+            setIconImages(icons);
+            System.out.println("✓ Icon game đã được tạo thành công!");
+        } catch (Exception e) {
+            System.out.println("⚠ Không thể tạo icon: " + e.getMessage());
+            e.printStackTrace();
+        }
 
         // Khởi tạo với StartPanel
         add(new StartPanel(this));
@@ -109,9 +124,12 @@ public class Main extends JFrame {
             java.util.List<String> currentHistory = vsAI ? pveHistory : pvpHistory;
             controller = new GameController(gameBoardPanel, statusPanel, vsAI, aiLevel, currentHistory, this);
 
+            // Sử dụng FocusedGamePanel để tạo hiệu ứng làm mờ xung quanh bàn cờ
+            FocusedGamePanel focusedBoard = new FocusedGamePanel(gameBoardPanel);
+            
             JPanel gamePanel = new JPanel(new BorderLayout(0, 0));
-            gamePanel.setBackground(new Color(236, 240, 241));
-            gamePanel.add(gameBoardPanel, BorderLayout.CENTER);
+            gamePanel.setBackground(new Color(30, 39, 46)); // Màu nền tối để tăng hiệu ứng
+            gamePanel.add(focusedBoard, BorderLayout.CENTER);
             gamePanel.add(statusPanel, BorderLayout.SOUTH);
 
             System.out.println("Debug: Chuyển sang màn hình game");
